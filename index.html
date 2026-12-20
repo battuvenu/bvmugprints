@@ -395,9 +395,12 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-3 gap-2">
                             <button id="modal-add-cart-btn" class="bg-navy hover:bg-navy/90 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md">
                                 <i class="fa-solid fa-bag-shopping mr-1 text-orange"></i> Add to Cart
+                            </button>
+                            <button type="button" onclick="shareProduct(activeModalProduct && activeModalProduct.id)" class="bg-pink/10 hover:bg-pink/20 text-pink font-bold text-xs py-3 rounded-xl transition-all shadow-sm border border-pink/20">
+                                <i class="fa-solid fa-share-nodes mr-1"></i> Share
                             </button>
                             <a id="modal-wa-btn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md">
                                 <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Order
@@ -479,6 +482,11 @@
                 <i class="fa-brands fa-whatsapp text-base"></i> Order Cart via WhatsApp
             </button>
         </div>
+    </div>
+
+    <!-- SHARE STATUS MESSAGE -->
+    <div id="share-toast" class="fixed left-1/2 bottom-5 -translate-x-1/2 translate-y-20 opacity-0 z-[60] bg-navy text-white text-xs font-bold px-4 py-3 rounded-xl shadow-xl transition-all duration-300 pointer-events-none">
+        Product link copied
     </div>
 
     <!-- JAVASCRIPT APP LOGIC -->
@@ -821,6 +829,11 @@
             updateCartUI();
             initHeroSlider();
 
+            const sharedProductId = new URLSearchParams(window.location.search).get('product');
+            if (sharedProductId) {
+                openProductModal(Number(sharedProductId));
+            }
+
             const modalAddBtn = document.getElementById('modal-add-cart-btn');
             if (modalAddBtn) {
                 modalAddBtn.addEventListener('click', () => {
@@ -846,6 +859,69 @@
                 return new URL(cleanPath, window.location.href).href;
             } catch (e) {
                 return cleanPath;
+            }
+        }
+
+        function getProductShareUrl(productId) {
+            const url = new URL(window.location.href);
+            url.search = "";
+            url.hash = "";
+            url.searchParams.set('product', String(productId));
+            return url.href;
+        }
+
+        function showShareToast(message) {
+            const toast = document.getElementById('share-toast');
+            if (!toast) return;
+            toast.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(showShareToast.timeout);
+            showShareToast.timeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        async function copyShareUrl(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        async function shareProduct(productId) {
+            const prod = PRODUCTS.find(p => p.id === Number(productId));
+            if (!prod) return;
+
+            const url = getProductShareUrl(prod.id);
+            const shareData = {
+                title: prod.name,
+                text: `View ${prod.name} - ₹${prod.price} at BV MUG PRINTS`,
+                url
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                    return;
+                } catch (error) {
+                    if (error && error.name === 'AbortError') return;
+                }
+            }
+
+            try {
+                await copyShareUrl(url);
+                showShareToast('Product link copied');
+            } catch (error) {
+                showShareToast('Unable to copy link');
             }
         }
 
@@ -1083,8 +1159,11 @@
                         <h4 class="font-bold text-xs text-slate-800 truncate mb-1.5 sm:mb-2">${p.name}</h4>
                         <span class="text-sm sm:text-base font-black text-navy">₹${p.price}</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5 mt-2.5 sm:mt-3" onclick="event.stopPropagation()">
+                    <div class="grid grid-cols-3 gap-1.5 mt-2.5 sm:mt-3" onclick="event.stopPropagation()">
                         <button onclick="addToCart(${p.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold py-1.5 rounded-lg">+ Cart</button>
+                        <button onclick="shareProduct(${p.id})" class="bg-pink/10 hover:bg-pink/20 text-pink text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-share-nodes"></i> Share
+                        </button>
                         <button onclick="openProductModal(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1">
                             <i class="fa-brands fa-whatsapp"></i> Buy
                         </button>
@@ -1193,8 +1272,11 @@
                                 <span class="text-[9px] sm:text-xs text-slate-400 line-through">₹${p.mrp}</span>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-1 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100" onclick="event.stopPropagation()">
+                        <div class="grid grid-cols-3 gap-1 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100" onclick="event.stopPropagation()">
                             <button onclick="addToCart(${p.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[9px] sm:text-xs font-bold py-1 sm:py-2 rounded-lg sm:rounded-xl transition-colors">+ Cart</button>
+                            <button onclick="shareProduct(${p.id})" class="bg-pink/10 hover:bg-pink/20 text-pink text-[9px] sm:text-xs font-bold py-1 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-0.5 sm:gap-1 transition-colors">
+                                <i class="fa-solid fa-share-nodes"></i> Share
+                            </button>
                             <button onclick="openProductModal(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] sm:text-xs font-bold py-1 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-0.5 sm:gap-1 transition-colors"><i class="fa-brands fa-whatsapp"></i> Buy</button>
                         </div>
                     </div>
