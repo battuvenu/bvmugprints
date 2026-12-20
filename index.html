@@ -39,25 +39,35 @@
         }
 
         .product-share-button {
-            position: absolute;
-            top: 0.5rem;
-            right: 0.5rem;
-            z-index: 2;
             display: flex;
-            width: 2.5rem;
-            height: 2.5rem;
+            width: 2rem;
+            min-width: 2rem;
+            height: 2rem;
             align-items: center;
             justify-content: center;
-            border: 1px solid rgb(255 255 255 / 75%);
-            border-radius: 9999px;
-            background: rgb(255 255 255 / 90%);
-            color: #0d2c6a;
-            box-shadow: 0 2px 8px rgb(15 23 42 / 20%);
+            padding: 0;
+            font-size: 0.75rem;
+            border: 1px solid rgb(232 28 97 / 20%);
+            border-radius: 0.5rem;
+            background: rgb(232 28 97 / 8%);
+            color: #e81c61;
             -webkit-tap-highlight-color: transparent;
         }
 
-        .product-image-container {
-            position: relative;
+        .product-action-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .product-action-row > :first-child,
+        .product-action-row > :last-child {
+            min-width: 0;
+        }
+
+        .product-action-row-compact {
+            gap: 0.375rem;
         }
 
         @media (max-width: 639px) {
@@ -82,15 +92,6 @@
                 padding: 1rem 2.75rem;
                 background: #0f172a;
                 background-image: none;
-            }
-
-            .product-share-button {
-                width: 2.75rem;
-                height: 2.75rem;
-            }
-
-            .product-share-button i {
-                font-size: 0.75rem;
             }
         }
 
@@ -123,6 +124,12 @@
             #category-products-page-grid > div {
                 min-width: 0 !important;
                 width: 100% !important;
+            }
+        }
+
+        @media (max-width: 359px) {
+            #category-products-page-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             }
         }
 
@@ -416,11 +423,8 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 items-start">
                 <div>
-                    <div class="product-image-container rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 mb-3 aspect-square flex items-center justify-center p-3 max-h-[240px] sm:max-h-none mx-auto">
+                    <div class="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 mb-3 aspect-square flex items-center justify-center p-3 max-h-[240px] sm:max-h-none mx-auto">
                         <img id="modal-img" src="" onerror="this.onerror=null;this.src='images/BV_Logo.webp';" class="w-full h-full object-contain transition-all duration-300">
-                        <button type="button" class="product-share-button" aria-label="Share product" title="Share product" onclick="event.stopPropagation(); shareProduct(activeModalProduct && activeModalProduct.id)">
-                            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-                        </button>
                     </div>
                     <div id="modal-thumbnails" class="flex gap-2 overflow-x-auto pb-1"></div>
                 </div>
@@ -458,9 +462,12 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="product-action-row gap-2">
                             <button id="modal-add-cart-btn" class="bg-navy hover:bg-navy/90 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md">
                                 <i class="fa-solid fa-bag-shopping mr-1 text-orange"></i> Add to Cart
+                            </button>
+                            <button type="button" class="product-share-button" aria-label="Share product" title="Share product" onclick="shareProduct(activeModalProduct && activeModalProduct.id)">
+                                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
                             </button>
                             <a id="modal-wa-btn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md">
                                 <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp Order
@@ -1217,18 +1224,18 @@
             return `
                 <div onclick="openProductModal(${p.id})" class="min-w-[200px] max-w-[200px] sm:min-w-[240px] sm:max-w-[240px] bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm shrink-0 flex flex-col justify-between cursor-pointer hover:border-pink hover:shadow-md transition-all group">
                     <div>
-                        <div class="product-image-container w-full h-36 sm:h-44 rounded-xl mb-2.5 sm:mb-3 bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center p-2">
+                        <div class="w-full h-36 sm:h-44 rounded-xl mb-2.5 sm:mb-3 bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center p-2">
                             <img src="${img}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300">
-                            <button type="button" class="product-share-button" aria-label="Share ${p.name}" title="Share ${p.name}" onclick="event.stopPropagation(); shareProduct(${p.id})">
-                                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-                            </button>
                         </div>
                         <span class="text-[9px] font-bold text-pink uppercase tracking-wider">${p.category}</span>
                         <h4 class="font-bold text-xs text-slate-800 truncate mb-1.5 sm:mb-2">${p.name}</h4>
                         <span class="text-sm sm:text-base font-black text-navy">₹${p.price}</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5 mt-2.5 sm:mt-3" onclick="event.stopPropagation()">
-                        <button onclick="addToCart(${p.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold py-1.5 rounded-lg">+ Cart</button>
+                    <div class="product-action-row product-action-row-compact mt-2.5 sm:mt-3" onclick="event.stopPropagation()">
+                        <button onclick="addToCart(${p.id})" class="min-w-0 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold py-1.5 rounded-lg">+ Cart</button>
+                        <button type="button" class="product-share-button" aria-label="Share ${p.name}" title="Share ${p.name}" onclick="event.stopPropagation(); shareProduct(${p.id})">
+                            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                        </button>
                         <button onclick="openProductModal(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold py-1.5 rounded-lg flex items-center justify-center gap-1">
                             <i class="fa-brands fa-whatsapp"></i> Buy
                         </button>
@@ -1327,11 +1334,8 @@
                 grid.innerHTML += `
                     <div onclick="openProductModal(${p.id})" class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group min-w-0">
                         <div>
-                            <div class="product-image-container overflow-hidden rounded-lg sm:rounded-xl mb-1.5 sm:mb-2.5 bg-slate-50 border border-slate-100 h-24 sm:h-40 w-full flex items-center justify-center p-1.5 sm:p-3">
+                            <div class="overflow-hidden rounded-lg sm:rounded-xl mb-1.5 sm:mb-2.5 bg-slate-50 border border-slate-100 h-24 sm:h-40 w-full flex items-center justify-center p-1.5 sm:p-3">
                                 <img src="${displayImg}" alt="${p.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;" class="group-hover:scale-105 transition-transform duration-300">
-                                <button type="button" class="product-share-button" aria-label="Share ${p.name}" title="Share ${p.name}" onclick="event.stopPropagation(); shareProduct(${p.id})">
-                                    <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-                                </button>
                             </div>
                             <span class="hidden sm:block text-[9px] font-bold text-pink uppercase tracking-wider truncate">${p.category}</span>
                             <h4 class="font-bold text-[10px] sm:text-xs text-slate-800 line-clamp-2 my-0.5 sm:my-1 leading-tight group-hover:text-pink transition-colors">${p.name}</h4>
@@ -1340,8 +1344,11 @@
                                 <span class="text-[9px] sm:text-xs text-slate-400 line-through">₹${p.mrp}</span>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-1 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100" onclick="event.stopPropagation()">
-                            <button onclick="addToCart(${p.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-[9px] sm:text-xs font-bold py-1 sm:py-2 rounded-lg sm:rounded-xl transition-colors">+ Cart</button>
+                        <div class="product-action-row gap-1 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100" onclick="event.stopPropagation()">
+                            <button onclick="addToCart(${p.id})" class="min-w-0 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[9px] sm:text-xs font-bold py-1 sm:py-2 rounded-lg sm:rounded-xl transition-colors">+ Cart</button>
+                            <button type="button" class="product-share-button" aria-label="Share ${p.name}" title="Share ${p.name}" onclick="event.stopPropagation(); shareProduct(${p.id})">
+                                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
+                            </button>
                             <button onclick="openProductModal(${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[9px] sm:text-xs font-bold py-1 sm:py-2 rounded-lg sm:rounded-xl flex items-center justify-center gap-0.5 sm:gap-1 transition-colors"><i class="fa-brands fa-whatsapp"></i> Buy</button>
                         </div>
                     </div>
